@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Будешь моей валентинкой? ❤️</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #feada6 100%);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Анимированный фон из сердечек */
+        .bg-hearts {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .bg-heart {
+            position: absolute;
+            bottom: -50px;
+            color: rgba(255, 255, 255, 0.6);
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(0.8);
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-110vh) rotate(360deg) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        /* Карточка */
+        .card {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 40px 30px;
+            border-radius: 28px;
+            box-shadow: 0 20px 50px rgba(219, 39, 119, 0.25),
+                        0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+            text-align: center;
+            max-width: 420px;
+            width: 90%;
+            z-index: 10;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .gif-container {
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .gif-container img {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 18px;
+            object-fit: contain;
+        }
+
+        h1 {
+            color: #d90429;
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            font-weight: 700;
+            line-height: 1.3;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        /* Кнопки */
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            min-height: 70px;
+            position: relative;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: none;
+            padding: 14px 28px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), background-color 0.2s, box-shadow 0.2s;
+            outline: none;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-yes {
+            background: linear-gradient(135deg, #ff4b2b, #ff416c);
+            color: white;
+            z-index: 5;
+        }
+
+        .btn-yes:hover {
+            box-shadow: 0 10px 20px rgba(255, 65, 108, 0.4);
+        }
+
+        .btn-no {
+            background-color: #f1f3f5;
+            color: #495057;
+            position: relative;
+            z-index: 4;
+        }
+
+        .btn-no:hover {
+            background-color: #e9ecef;
+        }
+
+        /* Экран успеха */
+        .success-screen {
+            display: none;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .success-screen h1 {
+            color: #ff2a6d;
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .success-screen p {
+            color: #4a4a4a;
+            font-size: 1.2rem;
+            margin-top: 10px;
+        }
+
+        /* Canvas для конфетти */
+        #canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-hearts" id="bgHearts"></div>
+    <canvas id="canvas"></canvas>
+
+    <div class="card" id="mainCard">
+        <!-- Виджет вопроса -->
+        <div id="questionContainer">
+            <div class="gif-container">
+                <img id="gifImage" src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHY5b3J6ZzB3eWRvOGl0OWJzc3F4aW1sdndzc3ZkZzhsdDFzOHB1dyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/LMuSfE0aJUtlC/giphy.gif" alt="Cute Valentine GIF">
+            </div>
+            <h1 id="questionText">Будешь моей валентинкой? ❤️</h1>
+            
+            <div class="btn-group">
+                <button class="btn btn-yes" id="yesBtn" onclick="handleYesClick()">Да! 💖</button>
+                <button class="btn btn-no" id="noBtn" onclick="handleNoClick()" onmouseover="dodgeNoButton()">Нет 💔</button>
+            </div>
+        </div>
+
+        <!-- Виджет успеха -->
+        <div class="success-screen" id="successContainer">
+            <div class="gif-container">
+                <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3UzbXNscXBnaTJtbmtjcGNpdThkYW1wNzlsYWcxdjBhbm1zMjgzcCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/MDJ9IbxxvDUQM/giphy.gif" alt="Happy Hug GIF">
+            </div>
+            <h1>Ураааа! 🎉❤️</h1>
+            <p>Я знал(а), что ты скажешь ДА! 🥰✨</p>
+            <p style="font-size: 0.9rem; color: #888; margin-top: 20px;">Лучший день в жизни! 💕</p>
+        </div>
+    </div>
+
+    <script>
+        // Звуковой движок через Web Audio API (работает без сторонних файлов)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'no') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(150, audioCtx.currentTime + 0.15);
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.15);
+            } else if (type === 'yes') {
+                const now = audioCtx.currentTime;
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                notes.forEach((freq, idx) => {
+                    const noteOsc = audioCtx.createOscillator();
+                    const noteGain = audioCtx.createGain();
+                    noteOsc.type = 'sine';
+                    noteOsc.frequency.setValueAtTime(freq, now + idx * 0.1);
+                    noteGain.gain.setValueAtTime(0.3, now + idx * 0.1);
+                    noteGain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.3);
+                    noteOsc.connect(noteGain);
+                    noteGain.connect(audioCtx.destination);
+                    noteOsc.start(now + idx * 0.1);
+                    noteOsc.stop(now + idx * 0.1 + 0.3);
+                });
+            }
+        }
+
+        // Создание фоновых сердечек
+        const bgHeartsContainer = document.getElementById('bgHearts');
+        const heartIcons = ['❤️', '💖', '💗', '💕', '🌸', '✨'];
+
+        for (let i = 0; i < 25; i++) {
+            const heart = document.createElement('div');
+            heart.className = 'bg-heart';
+            heart.innerText = heartIcons[Math.floor(Math.random() * heartIcons.length)];
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = (Math.random() * 3 + 4) + 's';
+            heart.style.animationDelay = (Math.random() * 5) + 's';
+            heart.style.fontSize = (Math.random() * 15 + 15) + 'px';
+            bgHeartsContainer.appendChild(heart);
+        }
+
+        // Логика кнопки "Нет"
+        let noClickCount = 0;
+        let yesScale = 1;
+
+        const noTexts = [
+            "Ты уверена? 🥺",
+            "Подумай ещё раз! 💭",
+            "Ну пожалуйста! 🙏",
+            "Серьёзно?! 😿",
+            "Я буду плакать... 😭",
+            "Сломаешь мне сердце? 💔",
+            "Не делай этого! 🙈",
+            "Всё, выбора нет! 😉"
+        ];
+
+        function handleNoClick() {
+            playSound('no');
+            noClickCount++;
+
+            // Увеличиваем кнопку "Да"
+            yesScale += 0.35;
+            const yesBtn = document.getElementById('yesBtn');
+            yesBtn.style.transform = `scale(${yesScale})`;
+
+            // Меняем текст на кнопке "Нет"
+            const noBtn = document.getElementById('noBtn');
+            if (noClickCount <= noTexts.length) {
+                noBtn.innerText = noTexts[noClickCount - 1];
+            } else {
+                noBtn.innerText = "Только ДА! ❤️";
+            }
+
+            // Уменьшаем кнопку "Нет"
+            const noScale = Math.max(0.4, 1 - noClickCount * 0.1);
+            noBtn.style.transform = `scale(${noScale})`;
+
+            // Поворачиваем случайно
+            const randomAngle = (Math.random() - 0.5) * 20;
+            noBtn.style.transform += ` rotate(${randomAngle}deg)`;
+        }
+
+        function dodgeNoButton() {
+            if (window.innerWidth > 768) {
+                const noBtn = document.getElementById('noBtn');
+                const x = (Math.random() - 0.5) * 150;
+                const y = (Math.random() - 0.5) * 80;
+                noBtn.style.transform = `translate(${x}px, ${y}px) scale(${Math.max(0.4, 1 - noClickCount * 0.1)})`;
+            }
+        }
+
+        // Логика кнопки "Да"
+        function handleYesClick() {
+            playSound('yes');
+            document.getElementById('questionContainer').style.display = 'none';
+            document.getElementById('successContainer').style.display = 'block';
+            startConfetti();
+        }
+
+        // Салют из сердечек (Confetti Canvas)
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function createParticle() {
+            return {
+                x: canvas.width / 2,
+                y: canvas.height / 2,
+                vx: (Math.random() - 0.5) * 12,
+                vy: (Math.random() - 0.7) * 14,
+                size: Math.random() * 16 + 8,
+                color: ['#ff4b2b', '#ff416c', '#ff758c', '#ff7eb3', '#ff2a6d'][Math.floor(Math.random() * 5)],
+                rotation: Math.random() * 360,
+                rSpeed: (Math.random() - 0.5) * 10,
+                opacity: 1
+            };
+        }
+
+        function startConfetti() {
+            for (let i = 0; i < 80; i++) {
+                particles.push(createParticle());
+            }
+            animateConfetti();
+        }
+
+        function drawHeart(x, y, size, color, rotation, opacity) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate((rotation * Math.PI) / 180);
+            ctx.globalAlpha = opacity;
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            const topCurveHeight = size * 0.3;
+            ctx.moveTo(0, topCurveHeight);
+            ctx.bezierCurveTo(0, 0, -size / 2, 0, -size / 2, topCurveHeight);
+            ctx.bezierCurveTo(-size / 2, (size + topCurveHeight) / 2, 0, size, 0, size);
+            ctx.bezierCurveTo(0, size, size / 2, (size + topCurveHeight) / 2, size / 2, topCurveHeight);
+            ctx.bezierCurveTo(size / 2, 0, 0, 0, 0, topCurveHeight);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            particles.forEach((p, index) => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.25; // гравитация
+                p.rotation += p.rSpeed;
+                p.opacity -= 0.008;
+
+                drawHeart(p.x, p.y, p.size, p.color, p.rotation, p.opacity);
+
+                if (p.opacity <= 0 || p.y > canvas.height) {
+                    particles.splice(index, 1);
+                }
+            });
+
+            if (particles.length > 0) {
+                requestAnimationFrame(animateConfetti);
+            }
+        }
+    </script>
+</body>
+</html>
